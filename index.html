@@ -3,1012 +3,581 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Petrolejové Bingo</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            petrol: {
-              950: '#062629',
-              900: '#093b40',
-              800: '#0d5c63',
-              700: '#137a84',
-              600: '#1995a1',
-              100: '#d8eff2',
-            },
-            obsidian: '#0b0f10',
-          },
-        },
-      },
-    };
-  </script>
+  <title>Bingo</title>
   <style>
+    :root {
+      --bg: #050809;
+      --surface: #0c1416;
+      --surface-2: #112226;
+      --teal: #0f766e;
+      --teal-bright: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.16);
+      --border: #1e3a3f;
+      --white: #ffffff;
+      --muted: #9fb3b7;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      background-color: #f4f7f8;
-      color: #0b0f10;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0d2b2e 0%, var(--bg) 55%);
+      color: var(--white);
+      min-height: 100vh;
+      padding: 24px 16px 56px;
     }
-    .bingo-cell {
-      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
     }
-    .bingo-cell:hover {
-      transform: translateY(-2px);
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
     }
-    .bingo-cell.is-checked {
-      background: linear-gradient(145deg, #0d5c63 0%, #093b40 100%);
-      color: #ffffff;
-      border-color: #0b0f10;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
     }
-    .bingo-cell.is-winning-line {
-      outline: 2px solid #0b0f10;
-      outline-offset: -3px;
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--teal-bright);
+      box-shadow: 0 0 14px var(--teal-bright);
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    h1, h2 {
+      margin: 0 0 12px;
+      font-weight: 700;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 680px) {
+      .grid-form { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea, button {
+      font: inherit;
+      border-radius: 10px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--white);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--teal-bright);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--teal-bright);
+      background: var(--teal);
+      color: var(--white);
+      font-weight: 600;
+      padding: 10px 16px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover { background: var(--teal-bright); color: var(--bg); }
+    button:active { transform: scale(0.98); }
+
+    button.secondary {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--white);
+    }
+
+    button.secondary:hover {
+      border-color: var(--teal-bright);
+      background: var(--teal-soft);
+      color: var(--white);
+    }
+
+    .links-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .links-box { grid-template-columns: 1fr; }
+    }
+
+    .link-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .link-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .board-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mode-badge {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--teal-bright);
+      background: var(--teal-soft);
+      color: var(--white);
+    }
+
+    .board {
+      display: grid;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .cell {
+      min-height: 112px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      color: var(--white);
+      position: relative;
+    }
+
+    .cell.checked {
+      background: linear-gradient(160deg, var(--teal) 0%, #083b3a 100%);
+      border-color: var(--teal-bright);
+    }
+
+    .cell.bingo-line {
+      box-shadow: 0 0 0 2px var(--teal-bright), 0 0 18px rgba(20, 184, 166, 0.35);
+    }
+
+    .cell-text {
+      font-size: 0.95rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .cell-author {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 6px;
+    }
+
+    .cell-edit-btn {
+      align-self: flex-end;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+    }
+
+    .bingo-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--teal);
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .bingo-banner.show { display: block; }
+
+    dialog {
+      border: 1px solid var(--teal-bright);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--white);
+      width: min(440px, 92vw);
+      padding: 20px;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .notice {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 8px;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-petrol-800 selection:text-white">
-  <!-- Horní lišta -->
-  <header class="sticky top-0 z-30 bg-obsidian text-white border-b border-petrol-800/70">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="index.html" id="brandLink" class="flex items-center gap-3 group">
-        <div class="w-9 h-9 rounded-xl bg-petrol-800 border border-petrol-600/50 flex items-center justify-center font-extrabold text-sm tracking-tight group-hover:bg-petrol-700 transition">
-          B
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="dot"></span>BINGO</div>
+      <div class="status" id="dbStatus">Připravuji připojení…</div>
+    </header>
+
+    <section class="panel" id="createPanel">
+      <h1>Nové bingo</h1>
+      <form class="grid-form" id="createForm">
+        <div>
+          <label for="bingoTitle">Název binga</label>
+          <input id="bingoTitle" type="text" required placeholder="Např. Silvestrovské bingo" />
         </div>
-        <div class="leading-tight">
-          <div class="font-bold text-sm sm:text-base tracking-tight">Petrolejové Bingo</div>
-          <div id="syncStatus" class="text-[11px] text-petrol-100/80 flex items-center gap-1.5">
-            <span class="inline-block w-2 h-2 rounded-full bg-white/40" id="syncDot"></span>
-            <span id="syncText">Kontrola Firebase…</span>
+        <div>
+          <label for="bingoSize">Velikost mřížky (N × N)</label>
+          <input id="bingoSize" type="number" min="2" max="8" value="5" required />
+        </div>
+        <button type="submit">Vytvořit</button>
+      </form>
+
+      <div class="links-box" id="linksBox" style="display:none;">
+        <div class="link-card">
+          <label>Odkaz pro zobrazení a hraní</label>
+          <div class="link-row">
+            <input id="playLink" type="text" readonly />
+            <button type="button" class="secondary" data-copy="playLink">Kopírovat</button>
           </div>
         </div>
-      </a>
-
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          id="openConfigBtn"
-          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/15 text-white border border-white/15 transition"
-        >
-          Nastavení Firebase
-        </button>
-        <a
-          href="index.html"
-          id="newBoardBtn"
-          class="hidden sm:inline-flex items-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-petrol-700 hover:bg-petrol-600 text-white transition"
-        >
-          + Nové bingo
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- Upozornění na chybějící konfiguraci Firebase -->
-  <div id="configBanner" class="hidden bg-petrol-950 text-white border-b border-petrol-700">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-      <div>
-        <span class="font-semibold text-petrol-100">Firebase není nastaveno.</span>
-        Pro sdílení a odklikávání v reálném čase vložte konfiguraci Firebase Realtime Database.
-      </div>
-      <button
-        type="button"
-        id="bannerConfigBtn"
-        class="shrink-0 px-3.5 py-1.5 rounded-lg bg-white text-obsidian font-semibold hover:bg-petrol-100 transition"
-      >
-        Vložit konfiguraci
-      </button>
-    </div>
-  </div>
-
-  <!-- Toast / banner pro BINGO -->
-  <div id="bingoToast" class="hidden fixed bottom-5 right-5 z-40 max-w-sm w-[calc(100%-2.5rem)] bg-obsidian text-white border-2 border-petrol-600 rounded-2xl p-4 shadow-2xl">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <div class="text-xs uppercase tracking-widest font-bold text-petrol-100">Gratulujeme</div>
-        <div class="text-lg font-extrabold mt-0.5">BINGO!</div>
-        <p id="bingoToastText" class="text-xs text-white/80 mt-1">Dokončili jste řadu.</p>
-      </div>
-      <button type="button" id="closeBingoToast" class="text-white/70 hover:text-white text-lg leading-none px-1" aria-label="Zavřít oznámení">×</button>
-    </div>
-  </div>
-
-  <!-- Hlavní obsah -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-    <!-- OBRAZOVKA TVORBY -->
-    <section id="createView" class="max-w-2xl mx-auto">
-      <div class="bg-white rounded-3xl border border-obsidian/15 shadow-sm overflow-hidden">
-        <div class="bg-petrol-900 text-white px-6 sm:px-8 py-6 border-b border-obsidian/15">
-          <div class="text-xs font-semibold uppercase tracking-widest text-petrol-100">Nová deska</div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Vytvořit Bingo</h1>
-          <p class="text-sm text-petrol-100/85 mt-1.5">
-            Žádné předvyplněné šablony. Zvolte název, velikost mřížky a sdílejte odkazy pro hraní i úpravy.
-          </p>
+        <div class="link-card">
+          <label>Odkaz pro úpravu karet</label>
+          <div class="link-row">
+            <input id="editLink" type="text" readonly />
+            <button type="button" class="secondary" data-copy="editLink">Kopírovat</button>
+          </div>
         </div>
-
-        <form id="createForm" class="p-6 sm:p-8 space-y-5">
-          <div>
-            <label for="boardTitleInput" class="block text-sm font-semibold text-obsidian mb-1.5">
-              Název binga <span class="text-petrol-800">*</span>
-            </label>
-            <input
-              type="text"
-              id="boardTitleInput"
-              required
-              maxlength="100"
-              placeholder="např. Silvestrovský večer, Porada týmu…"
-              class="w-full rounded-xl border border-obsidian/20 bg-white px-4 py-3 text-obsidian placeholder:text-obsidian/40 focus:outline-none focus:ring-2 focus:ring-petrol-700 focus:border-petrol-700"
-            />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="gridSizeSelect" class="block text-sm font-semibold text-obsidian mb-1.5">
-                Velikost mřížky
-              </label>
-              <select
-                id="gridSizeSelect"
-                class="w-full rounded-xl border border-obsidian/20 bg-white px-4 py-3 text-obsidian focus:outline-none focus:ring-2 focus:ring-petrol-700 focus:border-petrol-700"
-              >
-                <option value="3">3 × 3 (9 polí)</option>
-                <option value="4">4 × 4 (16 polí)</option>
-                <option value="5" selected>5 × 5 (25 polí)</option>
-                <option value="6">6 × 6 (36 polí)</option>
-                <option value="custom">Vlastní (2–8)</option>
-              </select>
-            </div>
-
-            <div id="customSizeWrap" class="hidden">
-              <label for="customSizeInput" class="block text-sm font-semibold text-obsidian mb-1.5">
-                Vlastní N (2–8)
-              </label>
-              <input
-                type="number"
-                id="customSizeInput"
-                min="2"
-                max="8"
-                value="5"
-                class="w-full rounded-xl border border-obsidian/20 bg-white px-4 py-3 text-obsidian focus:outline-none focus:ring-2 focus:ring-petrol-700 focus:border-petrol-700"
-              />
-            </div>
-
-            <div id="creatorNameWrap" class="sm:col-span-2">
-              <label for="creatorNameInput" class="block text-sm font-semibold text-obsidian mb-1.5">
-                Vaše jméno (volitelné)
-              </label>
-              <input
-                type="text"
-                id="creatorNameInput"
-                maxlength="40"
-                placeholder="např. Tereza"
-                class="w-full rounded-xl border border-obsidian/20 bg-white px-4 py-3 text-obsidian placeholder:text-obsidian/40 focus:outline-none focus:ring-2 focus:ring-petrol-700 focus:border-petrol-700"
-              />
-            </div>
-          </div>
-
-          <div id="createError" class="hidden rounded-xl bg-obsidian text-white px-4 py-3 text-sm font-medium"></div>
-
-          <button
-            type="submit"
-            id="createSubmitBtn"
-            class="w-full py-3.5 px-6 rounded-xl bg-petrol-800 hover:bg-petrol-700 active:bg-petrol-900 text-white font-bold text-base transition shadow-sm disabled:opacity-50"
-          >
-            Vytvořit bingo a získat odkazy
-          </button>
-        </form>
       </div>
     </section>
 
-    <!-- OBRAZOVKA BINGA -->
-    <section id="boardView" class="hidden space-y-6">
-      <!-- Hlavička desky -->
-      <div class="bg-white rounded-3xl border border-obsidian/15 p-5 sm:p-7 shadow-sm space-y-5">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="modeBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-petrol-100 text-petrol-900 border border-petrol-800/20">
-                Režim zobrazení
-              </span>
-              <span id="sizeBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-obsidian/5 text-obsidian/75">
-                5 × 5
-              </span>
-              <span id="progressBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-obsidian/5 text-obsidian/75">
-                0 / 25 odkliknuto
-              </span>
-            </div>
-            <h1 id="boardTitleDisplay" class="text-2xl sm:text-3xl font-extrabold text-obsidian tracking-tight mt-2">
-              Načítám…
-            </h1>
-          </div>
-
-          <!-- Přepnutí režimu -->
-          <div class="inline-flex rounded-xl bg-obsidian/5 p-1 border border-obsidian/10 self-start lg:self-auto">
-            <button
-              type="button"
-              id="switchViewModeBtn"
-              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition"
-            >
-              Zobrazení / Hraní
-            </button>
-            <button
-              type="button"
-              id="switchEditModeBtn"
-              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition"
-            >
-              Úpravy
-            </button>
-          </div>
+    <section class="panel" id="boardPanel" style="display:none;">
+      <div class="bingo-banner" id="bingoBanner">BINGO! Máte dokončenou řadu, sloupec nebo úhlopříčku.</div>
+      <div class="board-head">
+        <div>
+          <h2 id="boardTitle">Načítám…</h2>
+          <div class="notice" id="boardMeta"></div>
         </div>
-
-        <!-- Dva sdílitelné odkazy -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-          <div class="rounded-2xl border border-obsidian/15 bg-[#f4f7f8] p-3.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-petrol-900 mb-1.5">
-              Odkaz pro zobrazení / hraní
-            </div>
-            <div class="flex items-center gap-2">
-              <input
-                type="text"
-                id="viewUrlInput"
-                readonly
-                class="w-full bg-white rounded-xl border border-obsidian/15 px-3 py-2 text-xs sm:text-sm text-obsidian font-mono"
-              />
-              <button
-                type="button"
-                data-copy-target="viewUrlInput"
-                class="copy-btn shrink-0 px-3.5 py-2 rounded-xl bg-obsidian hover:bg-petrol-900 text-white text-xs sm:text-sm font-semibold transition"
-              >
-                Kopírovat
-              </button>
-            </div>
-          </div>
-
-          <div class="rounded-2xl border border-petrol-800/30 bg-petrol-100/50 p-3.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-petrol-900 mb-1.5">
-              Odkaz pro úpravu binga
-            </div>
-            <div class="flex items-center gap-2">
-              <input
-                type="text"
-                id="editUrlInput"
-                readonly
-                class="w-full bg-white rounded-xl border border-petrol-800/25 px-3 py-2 text-xs sm:text-sm text-obsidian font-mono"
-              />
-              <button
-                type="button"
-                data-copy-target="editUrlInput"
-                class="copy-btn shrink-0 px-3.5 py-2 rounded-xl bg-petrol-800 hover:bg-petrol-700 text-white text-xs sm:text-sm font-semibold transition"
-              >
-                Kopírovat
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Jméno hráče / přispěvatele -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-obsidian/10">
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 flex-1">
-            <label for="playerNameInput" class="text-sm font-semibold text-obsidian shrink-0">
-              Vaše jméno:
-            </label>
-            <input
-              type="text"
-              id="playerNameInput"
-              maxlength="40"
-              placeholder="Zadejte své jméno pro karty a odkliknutí"
-              class="w-full sm:max-w-xs rounded-xl border border-obsidian/20 bg-white px-3.5 py-2 text-sm text-obsidian focus:outline-none focus:ring-2 focus:ring-petrol-700"
-            />
-          </div>
-          <p id="modeHint" class="text-xs sm:text-sm text-obsidian/70">
-            Kliknutím na pole odkliknete nebo zrušíte označení.
-          </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="secondary" id="switchModeBtn"></button>
+          <button type="button" class="secondary" id="newBoardBtn">Nové bingo</button>
         </div>
       </div>
-
-      <!-- Mřížka Bingo -->
-      <div class="bg-white rounded-3xl border border-obsidian/15 p-3 sm:p-6 shadow-sm overflow-x-auto">
-        <div
-          id="bingoGrid"
-          class="grid gap-2 sm:gap-3 min-w-[300px]"
-          role="grid"
-          aria-label="Bingo mřížka"
-        ></div>
-      </div>
+      <div class="board" id="boardGrid"></div>
     </section>
-  </main>
-
-  <!-- Modální okno pro úpravu buňky -->
-  <div id="cellModal" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl border border-obsidian/20 max-w-md w-full overflow-hidden shadow-2xl">
-      <div class="bg-petrol-900 text-white px-6 py-4 flex items-center justify-between">
-        <div>
-          <div class="text-xs uppercase tracking-wider text-petrol-100 font-semibold">Úprava pole</div>
-          <h2 id="cellModalTitle" class="text-lg font-bold">Pole #1</h2>
-        </div>
-        <button type="button" id="closeCellModal" class="text-white/75 hover:text-white text-2xl leading-none px-1" aria-label="Zavřít">×</button>
-      </div>
-
-      <form id="cellForm" class="p-6 space-y-4">
-        <div>
-          <label for="cellAuthorInput" class="block text-sm font-semibold text-obsidian mb-1">
-            Autor karty
-          </label>
-          <input
-            type="text"
-            id="cellAuthorInput"
-            maxlength="40"
-            placeholder="Anonym"
-            class="w-full rounded-xl border border-obsidian/20 px-3.5 py-2.5 text-sm text-obsidian focus:outline-none focus:ring-2 focus:ring-petrol-700"
-          />
-        </div>
-
-        <div>
-          <label for="cellTextInput" class="block text-sm font-semibold text-obsidian mb-1">
-            Text karty
-          </label>
-          <textarea
-            id="cellTextInput"
-            rows="3"
-            maxlength="180"
-            placeholder="Napište text pro toto pole…"
-            class="w-full rounded-xl border border-obsidian/20 px-3.5 py-2.5 text-sm text-obsidian focus:outline-none focus:ring-2 focus:ring-petrol-700 resize-none"
-          ></textarea>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-          <button
-            type="button"
-            id="clearCellBtn"
-            class="px-4 py-2.5 rounded-xl border border-obsidian/20 text-obsidian hover:bg-obsidian/5 text-sm font-semibold transition"
-          >
-            Vymazat pole
-          </button>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              id="cancelCellBtn"
-              class="px-4 py-2.5 rounded-xl text-obsidian/70 hover:text-obsidian text-sm font-medium"
-            >
-              Zrušit
-            </button>
-            <button
-              type="submit"
-              class="px-5 py-2.5 rounded-xl bg-petrol-800 hover:bg-petrol-700 text-white text-sm font-bold transition"
-            >
-              Uložit
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
   </div>
 
-  <!-- Modální okno pro konfiguraci Firebase -->
-  <div id="configModal" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl border border-obsidian/20 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="bg-obsidian text-white px-6 py-4 flex items-center justify-between sticky top-0">
-        <div>
-          <div class="text-xs uppercase tracking-wider text-petrol-100 font-semibold">Synchronizace v reálném čase</div>
-          <h2 class="text-lg font-bold">Konfigurace Firebase Realtime Database</h2>
-        </div>
-        <button type="button" id="closeConfigModal" class="text-white/75 hover:text-white text-2xl leading-none px-1" aria-label="Zavřít">×</button>
+  <dialog id="cellDialog">
+    <form method="dialog" id="cellForm">
+      <h2 id="dialogTitle">Upravit políčko</h2>
+      <div style="margin-bottom:12px;">
+        <label for="cellAuthor">Tvoje jméno (autor karty)</label>
+        <input id="cellAuthor" type="text" required placeholder="Např. Tereza" />
       </div>
+      <div>
+        <label for="cellText">Text karty</label>
+        <textarea id="cellText" rows="3" required placeholder="Napiš zadání políčka…"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="cancelDialogBtn">Zrušit</button>
+        <button type="submit">Uložit kartu</button>
+      </div>
+    </form>
+  </dialog>
 
-      <form id="configForm" class="p-6 space-y-4">
-        <div>
-          <label for="firebaseJsonInput" class="block text-sm font-semibold text-obsidian mb-1">
-            Konfigurace (JSON nebo objekt z Firebase konzole)
-          </label>
-          <textarea
-            id="firebaseJsonInput"
-            rows="6"
-            placeholder='{"apiKey":"...","databaseURL":"https://vase-db.firebaseio.com","projectId":"..."}'
-            class="w-full rounded-xl border border-obsidian/20 px-3.5 py-2.5 text-xs font-mono text-obsidian focus:outline-none focus:ring-2 focus:ring-petrol-700"
-          ></textarea>
-        </div>
-
-        <div id="configError" class="hidden rounded-xl bg-obsidian text-white px-3.5 py-2.5 text-xs font-medium"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            id="resetConfigBtn"
-            class="px-4 py-2 rounded-xl border border-obsidian/20 text-obsidian hover:bg-obsidian/5 text-xs sm:text-sm font-semibold"
-          >
-            Smazat konfiguraci
-          </button>
-          <button
-            type="submit"
-            class="px-5 py-2.5 rounded-xl bg-petrol-800 hover:bg-petrol-700 text-white text-sm font-bold"
-          >
-            Uložit a připojit
-          </button>
-        </div>
-
-        <!-- Návod pro GitHub Pages & Firebase -->
-        <details class="rounded-2xl border border-obsidian/15 bg-[#f4f7f8] p-4 text-xs sm:text-sm text-obsidian/85">
-          <summary class="font-bold text-petrol-900 cursor-pointer">
-            Jak nasadit na GitHub Pages &amp; Firebase
-          </summary>
-          <ol class="list-decimal pl-5 mt-2.5 space-y-1.5">
-            <li>Vytvořte projekt ve <strong>Firebase Console</strong> a zapněte <strong>Realtime Database</strong> (v testovacím režimu nebo s pravidly pro čtení/zápis <code>boards</code>).</li>
-            <li>Zkopírujte <code>firebaseConfig</code> (hlavně <code>apiKey</code> a <code>databaseURL</code>) a vložte jej sem. Konfigurace se uloží do <code>localStorage</code> vašeho prohlížeče.</li>
-            <li>Nahrajte tento soubor jako <code>index.html</code> do repozitáře na GitHubu a zapněte <strong>GitHub Pages</strong> (Settings → Pages → Deploy from a branch).</li>
-          </ol>
-        </details>
-      </form>
-    </div>
-  </div>
-
-  <!-- Zpráva (náhrada za alert) -->
-  <div id="messageBar" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-obsidian text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg border border-petrol-600"></div>
-
-  <script type="module">
-    import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import {
-      getDatabase,
-      ref,
-      set,
-      update,
-      onValue,
-      push
-    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
-
-    const STORAGE_CONFIG_KEY = 'petrolej_bingo_firebase_config_v1';
-    const STORAGE_NAME_KEY = 'petrolej_bingo_player_name_v1';
-
-    const params = new URLSearchParams(window.location.search);
-    const boardId = params.get('board');
-    let isEditMode = params.get('mode') === 'edit';
-
-    let db = null;
-    let firebaseApp = null;
-    let currentBoard = null;
-    let activeCellIndex = null;
-    let dismissedBingoSignature = '';
-
-    // Elementy
-    const el = {
-      createView: document.getElementById('createView'),
-      boardView: document.getElementById('boardView'),
-      createForm: document.getElementById('createForm'),
-      boardTitleInput: document.getElementById('boardTitleInput'),
-      gridSizeSelect: document.getElementById('gridSizeSelect'),
-      customSizeWrap: document.getElementById('customSizeWrap'),
-      customSizeInput: document.getElementById('customSizeInput'),
-      creatorNameInput: document.getElementById('creatorNameInput'),
-      createError: document.getElementById('createError'),
-      createSubmitBtn: document.getElementById('createSubmitBtn'),
-
-      modeBadge: document.getElementById('modeBadge'),
-      sizeBadge: document.getElementById('sizeBadge'),
-      progressBadge: document.getElementById('progressBadge'),
-      boardTitleDisplay: document.getElementById('boardTitleDisplay'),
-      switchViewModeBtn: document.getElementById('switchViewModeBtn'),
-      switchEditModeBtn: document.getElementById('switchEditModeBtn'),
-      viewUrlInput: document.getElementById('viewUrlInput'),
-      editUrlInput: document.getElementById('editUrlInput'),
-      playerNameInput: document.getElementById('playerNameInput'),
-      modeHint: document.getElementById('modeHint'),
-      bingoGrid: document.getElementById('bingoGrid'),
-
-      cellModal: document.getElementById('cellModal'),
-      cellModalTitle: document.getElementById('cellModalTitle'),
-      cellForm: document.getElementById('cellForm'),
-      cellAuthorInput: document.getElementById('cellAuthorInput'),
-      cellTextInput: document.getElementById('cellTextInput'),
-      clearCellBtn: document.getElementById('clearCellBtn'),
-      closeCellModal: document.getElementById('closeCellModal'),
-      cancelCellBtn: document.getElementById('cancelCellBtn'),
-
-      configModal: document.getElementById('configModal'),
-      configForm: document.getElementById('configForm'),
-      firebaseJsonInput: document.getElementById('firebaseJsonInput'),
-      configError: document.getElementById('configError'),
-      resetConfigBtn: document.getElementById('resetConfigBtn'),
-      openConfigBtn: document.getElementById('openConfigBtn'),
-      bannerConfigBtn: document.getElementById('bannerConfigBtn'),
-      closeConfigModal: document.getElementById('closeConfigModal'),
-      configBanner: document.getElementById('configBanner'),
-
-      syncDot: document.getElementById('syncDot'),
-      syncText: document.getElementById('syncText'),
-      bingoToast: document.getElementById('bingoToast'),
-      bingoToastText: document.getElementById('bingoToastText'),
-      closeBingoToast: document.getElementById('closeBingoToast'),
-      messageBar: document.getElementById('messageBar'),
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+  <script>
+    // DOPLŇ ZBÝVAJÍCÍ ÚDAJE Z FIREBASE (Project settings -> General -> Your apps)
+    const FIREBASE_CONFIG = {
+      apiKey: "DOPLN_API_KEY",
+      authDomain: "DOPLN_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://vyp21-bingo-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "DOPLN_PROJECT_ID",
+      appId: "DOPLN_APP_ID"
     };
 
-    function showMessage(text) {
-      el.messageBar.textContent = text;
-      el.messageBar.classList.remove('hidden');
-      clearTimeout(showMessage._t);
-      showMessage._t = setTimeout(() => el.messageBar.classList.add('hidden'), 2400);
+    const statusEl = document.getElementById("dbStatus");
+    const params = new URLSearchParams(location.search);
+    const bingoId = params.get("b");
+    const isEditMode = params.get("mode") === "edit";
+
+    let db = null;
+    let currentData = null;
+    let editingIndex = null;
+    let lastAuthor = localStorage.getItem("bingo_last_author") || "";
+
+    function hasValidConfig() {
+      return !FIREBASE_CONFIG.apiKey.startsWith("DOPLN_") && Boolean(FIREBASE_CONFIG.databaseURL);
     }
 
-    function setSyncStatus(state, text) {
-      el.syncText.textContent = text;
-      el.syncDot.className = 'inline-block w-2 h-2 rounded-full ' + (
-        state === 'ok' ? 'bg-emerald-400' :
-        state === 'warn' ? 'bg-amber-300' : 'bg-white/40'
-      );
-    }
-
-    function parseFirebaseConfig(raw) {
-      const trimmed = (raw || '').trim();
-      if (!trimmed) return null;
-
-      // Podpora pro JS objekt (např. zkopírovaný z Firebase konzole)
-      let jsonLike = trimmed
-        .replace(/^(const|var|let)\s+firebaseConfig\s*=\s*/i, '')
-        .replace(/;$/, '');
-
-      try {
-        return JSON.parse(jsonLike);
-      } catch {
-        // Pokus o převod neuvozovkovaných klíčů
-        jsonLike = jsonLike
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"');
-        return JSON.parse(jsonLike);
-      }
-    }
-
-    async function initFirebaseFromStorage() {
-      const saved = localStorage.getItem(STORAGE_CONFIG_KEY);
-      if (!saved) {
-        el.configBanner.classList.remove('hidden');
-        setSyncStatus('warn', 'Bez Firebase');
-        return false;
-      }
-
-      try {
-        const cfg = parseFirebaseConfig(saved);
-        if (!cfg || !cfg.databaseURL) {
-          throw new Error('Chybí databaseURL v konfiguraci.');
-        }
-        if (firebaseApp) {
-          await deleteApp(firebaseApp);
-          firebaseApp = null;
-          db = null;
-        }
-        firebaseApp = initializeApp(cfg);
-        db = getDatabase(firebaseApp);
-        el.configBanner.classList.add('hidden');
-        setSyncStatus('ok', 'Připojeno');
-        return true;
-      } catch (err) {
-        console.error(err);
-        el.configBanner.classList.remove('hidden');
-        setSyncStatus('warn', 'Chyba Firebase');
-        return false;
-      }
-    }
-
-    function getSavedName() {
-      return localStorage.getItem(STORAGE_NAME_KEY) || '';
-    }
-
-    function saveName(name) {
-      localStorage.setItem(STORAGE_NAME_KEY, (name || '').trim());
-    }
-
-    function getBoardUrls(id) {
-      const base = `${window.location.origin}${window.location.pathname}`;
-      return {
-        view: `${base}?board=${encodeURIComponent(id)}`,
-        edit: `${base}?board=${encodeURIComponent(id)}&mode=edit`,
-      };
-    }
-
-    function updateUrlModeParam() {
-      const url = new URL(window.location.href);
-      if (isEditMode) {
-        url.searchParams.set('mode', 'edit');
-      } else {
-        url.searchParams.delete('mode');
-      }
-      window.history.replaceState({}, '', url.toString());
-    }
-
-    function renderModeUI() {
-      if (isEditMode) {
-        el.modeBadge.textContent = 'Režim úprav';
-        el.modeBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-petrol-800 text-white';
-        el.switchEditModeBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-obsidian text-white transition';
-        el.switchViewModeBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-obsidian/70 hover:text-obsidian transition';
-        el.modeHint.textContent = 'Kliknutím na pole upravíte jeho text a autora.';
-      } else {
-        el.modeBadge.textContent = 'Režim zobrazení / hraní';
-        el.modeBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-petrol-100 text-petrol-900 border border-petrol-800/20';
-        el.switchViewModeBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-obsidian text-white transition';
-        el.switchEditModeBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-obsidian/70 hover:text-obsidian transition';
-        el.modeHint.textContent = 'Kliknutím na pole odkliknete nebo zrušíte označení.';
-      }
-    }
-
-    function detectWinningLines(size, cells) {
-      const lines = [];
-      const isChecked = (r, c) => Boolean(cells[r * size + c]?.checked);
-
-      // Řádky
-      for (let r = 0; r < size; r++) {
-        const line = [];
-        for (let c = 0; c < size; c++) {
-          if (!isChecked(r, c)) { line.length = 0; break; }
-          line.push(r * size + c);
-        }
-        if (line.length === size) lines.push(line);
-      }
-      // Sloupce
-      for (let c = 0; c < size; c++) {
-        const line = [];
-        for (let r = 0; r < size; r++) {
-          if (!isChecked(r, c)) { line.length = 0; break; }
-          line.push(r * size + c);
-        }
-        if (line.length === size) lines.push(line);
-      }
-      // Diagonály
-      const d1 = [];
-      const d2 = [];
-      for (let i = 0; i < size; i++) {
-        if (isChecked(i, i)) d1.push(i * size + i);
-        if (isChecked(i, size - 1 - i)) d2.push(i * size + (size - 1 - i));
-      }
-      if (d1.length === size) lines.push(d1);
-      if (d2.length === size) lines.push(d2);
-
-      return lines;
-    }
-
-    function renderBoard(data) {
-      currentBoard = data;
-      const size = Number(data.size) || 5;
-      const cells = Array.isArray(data.cells) ? data.cells : Object.values(data.cells || {});
-      const normalizedCells = Array.from({ length: size * size }, (_, i) => cells[i] || { text: '', author: '', checked: false, checkedBy: '' });
-
-      document.title = `${data.title || 'Bingo'} — Petrolejové Bingo`;
-      el.boardTitleDisplay.textContent = data.title || 'Bez názvu';
-      el.sizeBadge.textContent = `${size} × ${size}`;
-
-      const checkedCount = normalizedCells.filter(c => c.checked).length;
-      el.progressBadge.textContent = `${checkedCount} / ${size * size} odkliknuto`;
-
-      const winningLines = detectWinningLines(size, normalizedCells);
-      const winningIndices = new Set(winningLines.flat());
-
-      if (winningLines.length > 0) {
-        const sig = `${winningLines.length}-${[...winningIndices].join(',')}`;
-        if (sig !== dismissedBingoSignature) {
-          el.bingoToastText.textContent = `Dokončeno ${winningLines.length} ${winningLines.length === 1 ? 'řada' : 'řad/y'}.`;
-          el.bingoToast.classList.remove('hidden');
-        }
-      }
-
-      el.bingoGrid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
-      el.bingoGrid.innerHTML = '';
-
-      normalizedCells.forEach((cell, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = [
-          'bingo-cell rounded-2xl border p-2.5 sm:p-3.5 min-h-[96px] sm:min-h-[122px] flex flex-col justify-between text-left',
-          cell.checked ? 'is-checked' : 'bg-white text-obsidian border-obsidian/15 hover:border-petrol-700',
-          winningIndices.has(idx) ? 'is-winning-line' : '',
-        ].join(' ');
-
-        const topRow = document.createElement('div');
-        topRow.className = 'flex items-center justify-between gap-1 w-full';
-
-        const idxSpan = document.createElement('span');
-        idxSpan.className = `text-[10px] font-bold ${cell.checked ? 'text-petrol-100' : 'text-obsidian/35'}`;
-        idxSpan.textContent = `#${idx + 1}`;
-
-        const checkDot = document.createElement('span');
-        checkDot.className = `text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
-          cell.checked ? 'bg-white text-petrol-900' : 'bg-obsidian/5 text-obsidian/40'
-        }`;
-        checkDot.textContent = cell.checked ? '✓' : '·';
-
-        topRow.append(idxSpan, checkDot);
-
-        const textEl = document.createElement('div');
-        textEl.className = `text-xs sm:text-sm font-semibold leading-snug break-words my-1.5 ${
-          cell.text ? '' : (cell.checked ? 'text-white/70 italic' : 'text-obsidian/35 italic')
-        }`;
-        textEl.textContent = cell.text || (isEditMode ? 'Kliknutím přidáte text…' : 'Prázdné pole');
-
-        const footerEl = document.createElement('div');
-        footerEl.className = `text-[10px] truncate ${cell.checked ? 'text-petrol-100/90' : 'text-obsidian/55'}`;
-        if (cell.checked && cell.checkedBy) {
-          footerEl.textContent = `Odklikl: ${cell.checkedBy}`;
-        } else if (cell.author) {
-          footerEl.textContent = `Přidal: ${cell.author}`;
-        } else {
-          footerEl.textContent = '';
-        }
-
-        btn.append(topRow, textEl, footerEl);
-        btn.addEventListener('click', () => handleCellClick(idx, normalizedCells[idx]));
-        el.bingoGrid.appendChild(btn);
+    if (hasValidConfig()) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.database();
+      db.ref(".info/connected").on("value", (snap) => {
+        statusEl.textContent = snap.val() ? "Živě připojeno (Firebase)" : "Odpojeno / čekám na síť";
       });
+    } else {
+      statusEl.textContent = "Chybí klíče ve FIREBASE_CONFIG";
     }
 
-    async function handleCellClick(index, cell) {
-      if (!db || !boardId) {
-        showMessage('Nejprve nastavte Firebase.');
-        return;
-      }
-
-      if (isEditMode) {
-        activeCellIndex = index;
-        el.cellModalTitle.textContent = `Pole #${index + 1}`;
-        el.cellTextInput.value = cell.text || '';
-        el.cellAuthorInput.value = cell.author || getSavedName() || '';
-        el.cellModal.classList.remove('hidden');
-        el.cellTextInput.focus();
-      } else {
-        const nextChecked = !cell.checked;
-        const actor = (el.playerNameInput.value || getSavedName() || 'Anonym').trim();
-        try {
-          await update(ref(db, `boards/${boardId}/cells/${index}`), {
-            checked: nextChecked,
-            checkedBy: nextChecked ? actor : '',
-          });
-        } catch (err) {
-          console.error(err);
-          showMessage('Nepodařilo se uložit změnu.');
-        }
-      }
+    function buildLinks(id) {
+      const base = `${location.origin}${location.pathname}?b=${encodeURIComponent(id)}`;
+      return { play: base, edit: `${base}&mode=edit` };
     }
 
-    // Vytvoření binga
-    el.gridSizeSelect.addEventListener('change', () => {
-      el.customSizeWrap.classList.toggle('hidden', el.gridSizeSelect.value !== 'custom');
+    function makeId() {
+      return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+    }
+
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const input = document.getElementById(btn.dataset.copy);
+        await navigator.clipboard.writeText(input.value);
+        const orig = btn.textContent;
+        btn.textContent = "Zkopírováno";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      });
     });
 
-    el.createForm.addEventListener('submit', async (e) => {
+    document.getElementById("createForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      el.createError.classList.add('hidden');
-
       if (!db) {
-        el.createError.textContent = 'Nejprve vložte konfiguraci Firebase Realtime Database.';
-        el.createError.classList.remove('hidden');
-        el.configModal.classList.remove('hidden');
+        alert("Nejprve doplň FIREBASE_CONFIG v souboru index.html.");
         return;
       }
 
-      const title = el.boardTitleInput.value.trim();
-      if (!title) {
-        el.createError.textContent = 'Vyplňte název binga.';
-        el.createError.classList.remove('hidden');
-        return;
-      }
+      const title = document.getElementById("bingoTitle").value.trim();
+      const size = Math.max(2, Math.min(8, Number(document.getElementById("bingoSize").value) || 5));
+      const id = makeId();
+      const total = size * size;
 
-      let size = Number(el.gridSizeSelect.value);
-      if (el.gridSizeSelect.value === 'custom') {
-        size = Number(el.customSizeInput.value);
-      }
-      if (!Number.isInteger(size) || size < 2 || size > 8) {
-        el.createError.textContent = 'Velikost mřížky musí být celé číslo od 2 do 8.';
-        el.createError.classList.remove('hidden');
-        return;
-      }
+      const cells = Array.from({ length: total }, () => ({
+        text: "",
+        author: "",
+        checked: false
+      }));
 
-      const creator = el.creatorNameInput.value.trim();
-      if (creator) saveName(creator);
-
-      el.createSubmitBtn.disabled = true;
-      el.createSubmitBtn.textContent = 'Vytvářím…';
-
-      try {
-        const boardsRef = ref(db, 'boards');
-        const newRef = push(boardsRef);
-        const cells = Array.from({ length: size * size }, () => ({
-          text: '',
-          author: '',
-          checked: false,
-          checkedBy: '',
-        }));
-
-        await set(newRef, {
-          title,
-          size,
-          createdBy: creator || 'Anonym',
-          createdAt: Date.now(),
-          cells,
-        });
-
-        window.location.href = getBoardUrls(newRef.key).edit;
-      } catch (err) {
-        console.error(err);
-        el.createError.textContent = 'Chyba při vytváření binga ve Firebase.';
-        el.createError.classList.remove('hidden');
-        el.createSubmitBtn.disabled = false;
-        el.createSubmitBtn.textContent = 'Vytvořit bingo a získat odkazy';
-      }
-    });
-
-    // Modál úpravy buňky
-    function closeCellModalFn() {
-      el.cellModal.classList.add('hidden');
-      activeCellIndex = null;
-    }
-    el.closeCellModal.addEventListener('click', closeCellModalFn);
-    el.cancelCellBtn.addEventListener('click', closeCellModalFn);
-
-    el.cellForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (activeCellIndex === null || !db || !boardId) return;
-
-      const text = el.cellTextInput.value.trim();
-      const author = (el.cellAuthorInput.value || getSavedName() || 'Anonym').trim();
-      if (author) {
-        saveName(author);
-        el.playerNameInput.value = author;
-      }
-
-      try {
-        await update(ref(db, `boards/${boardId}/cells/${activeCellIndex}`), {
-          text,
-          author: text ? author : '',
-          updatedAt: Date.now(),
-        });
-        closeCellModalFn();
-        showMessage('Pole uloženo.');
-      } catch (err) {
-        console.error(err);
-        showMessage('Chyba při ukládání pole.');
-      }
-    });
-
-    el.clearCellBtn.addEventListener('click', async () => {
-      if (activeCellIndex === null || !db || !boardId) return;
-      try {
-        await update(ref(db, `boards/${boardId}/cells/${activeCellIndex}`), {
-          text: '',
-          author: '',
-          checked: false,
-          checkedBy: '',
-          updatedAt: Date.now(),
-        });
-        closeCellModalFn();
-        showMessage('Pole vymazáno.');
-      } catch (err) {
-        console.error(err);
-        showMessage('Chyba při mazání pole.');
-      }
-    });
-
-    // Přepínání režimů
-    el.switchViewModeBtn.addEventListener('click', () => {
-      isEditMode = false;
-      updateUrlModeParam();
-      renderModeUI();
-      if (currentBoard) renderBoard(currentBoard);
-    });
-    el.switchEditModeBtn.addEventListener('click', () => {
-      isEditMode = true;
-      updateUrlModeParam();
-      renderModeUI();
-      if (currentBoard) renderBoard(currentBoard);
-    });
-
-    // Kopírování odkazů
-    document.querySelectorAll('.copy-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-copy-target');
-        const input = document.getElementById(targetId);
-        if (!input) return;
-        input.select();
-        input.setSelectionRange(0, input.value.length);
-        try {
-          document.execCommand('copy');
-          showMessage('Odkaz zkopírován.');
-        } catch {
-          showMessage('Zkopírujte odkaz ručně.');
-        }
+      await db.ref(`bingos/${id}`).set({
+        title,
+        size,
+        cells,
+        createdAt: Date.now()
       });
+
+      const links = buildLinks(id);
+      document.getElementById("playLink").value = links.play;
+      document.getElementById("editLink").value = links.edit;
+      document.getElementById("linksBox").style.display = "grid";
+
+      history.replaceState(null, "", `?b=${encodeURIComponent(id)}&mode=edit`);
+      subscribeBingo(id, true);
     });
 
-    // Jméno hráče
-    el.playerNameInput.value = getSavedName();
-    el.playerNameInput.addEventListener('input', () => saveName(el.playerNameInput.value));
-
-    // Toast BINGO
-    el.closeBingoToast.addEventListener('click', () => {
-      el.bingoToast.classList.add('hidden');
-      if (currentBoard) {
-        const size = Number(currentBoard.size) || 5;
-        const cells = Array.isArray(currentBoard.cells) ? currentBoard.cells : Object.values(currentBoard.cells || {});
-        const lines = detectWinningLines(size, cells);
-        const indices = new Set(lines.flat());
-        dismissedBingoSignature = `${lines.length}-${[...indices].join(',')}`;
+    function checkBingo(size, cells) {
+      const lines = [];
+      for (let r = 0; r < size; r++) {
+        const row = [];
+        for (let c = 0; c < size; c++) row.push(r * size + c);
+        lines.push(row);
       }
-    });
+      for (let c = 0; c < size; c++) {
+        const col = [];
+        for (let r = 0; r < size; r++) col.push(r * size + c);
+        lines.push(col);
+      }
+      const d1 = [], d2 = [];
+      for (let i = 0; i < size; i++) {
+        d1.push(i * size + i);
+        d2.push(i * size + (size - 1 - i));
+      }
+      lines.push(d1, d2);
 
-    // Modál konfigurace Firebase
-    function openConfigModal() {
-      el.configError.classList.add('hidden');
-      el.firebaseJsonInput.value = localStorage.getItem(STORAGE_CONFIG_KEY) || '';
-      el.configModal.classList.remove('hidden');
+      const winningCells = new Set();
+      let hasBingo = false;
+      for (const line of lines) {
+        if (line.every((idx) => Boolean(cells[idx]?.checked))) {
+          hasBingo = true;
+          line.forEach((idx) => winningCells.add(idx));
+        }
+      }
+      return { hasBingo, winningCells };
     }
-    el.openConfigBtn.addEventListener('click', openConfigModal);
-    el.bannerConfigBtn.addEventListener('click', openConfigModal);
-    el.closeConfigModal.addEventListener('click', () => el.configModal.classList.add('hidden'));
 
-    el.configForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      el.configError.classList.add('hidden');
-      try {
-        const parsed = parseFirebaseConfig(el.firebaseJsonInput.value);
-        if (!parsed || !parsed.databaseURL) {
-          throw new Error('Konfigurace musí obsahovat alespoň databaseURL.');
-        }
-        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(parsed, null, 2));
-        el.configModal.classList.add('hidden');
-        const ok = await initFirebaseFromStorage();
-        if (ok && boardId) {
-          subscribeToBoard(boardId);
-        }
-        showMessage('Konfigurace Firebase uložena.');
-      } catch (err) {
-        el.configError.textContent = err.message || 'Neplatný formát konfigurace.';
-        el.configError.classList.remove('hidden');
+    function renderBoard(id, data, editMode) {
+      const panel = document.getElementById("boardPanel");
+      const grid = document.getElementById("boardGrid");
+      const size = Number(data.size) || 5;
+      const cells = Array.isArray(data.cells) ? data.cells : [];
+
+      panel.style.display = "block";
+      document.getElementById("boardTitle").textContent = data.title || "Bez názvu";
+      document.getElementById("boardMeta").textContent = `Mřížka ${size}×${size} · ID: ${id}`;
+
+      const switchBtn = document.getElementById("switchModeBtn");
+      const links = buildLinks(id);
+      if (editMode) {
+        switchBtn.textContent = "Přejít na hraní";
+        switchBtn.onclick = () => { location.href = links.play; };
+      } else {
+        switchBtn.textContent = "Otevřít úpravy";
+        switchBtn.onclick = () => { location.href = links.edit; };
       }
+
+      const { hasBingo, winningCells } = checkBingo(size, cells);
+      document.getElementById("bingoBanner").classList.toggle("show", hasBingo);
+
+      grid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+      grid.innerHTML = "";
+
+      cells.forEach((cell, idx) => {
+        const card = document.createElement("div");
+        card.className = "cell" + (cell.checked ? " checked" : "") + (winningCells.has(idx) ? " bingo-line" : "");
+
+        const textEl = document.createElement("div");
+        textEl.className = "cell-text";
+        textEl.textContent = cell.text || (editMode ? "Kliknutím přidáš kartu…" : "Prázdné pole");
+
+        const authorEl = document.createElement("div");
+        authorEl.className = "cell-author";
+        authorEl.textContent = cell.author ? `Přidal/a: ${cell.author}` : "Bez autora";
+
+        card.append(textEl, authorEl);
+
+        if (editMode) {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "secondary cell-edit-btn";
+          editBtn.textContent = "Upravit";
+          editBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openCellDialog(idx, cell);
+          });
+          card.appendChild(editBtn);
+
+          card.addEventListener("click", () => openCellDialog(idx, cell));
+        } else {
+          card.addEventListener("click", () => {
+            if (!db) return;
+            db.ref(`bingos/${id}/cells/${idx}/checked`).set(!Boolean(cell.checked));
+          });
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    const dialog = document.getElementById("cellDialog");
+    function openCellDialog(idx, cell) {
+      editingIndex = idx;
+      document.getElementById("dialogTitle").textContent = `Upravit políčko #${idx + 1}`;
+      document.getElementById("cellAuthor").value = cell.author || lastAuthor;
+      document.getElementById("cellText").value = cell.text || "";
+      dialog.showModal();
+    }
+
+    document.getElementById("cancelDialogBtn").addEventListener("click", () => dialog.close());
+
+    document.getElementById("cellForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db || !bingoId || editingIndex === null) return;
+
+      const author = document.getElementById("cellAuthor").value.trim();
+      const text = document.getElementById("cellText").value.trim();
+      lastAuthor = author;
+      localStorage.setItem("bingo_last_author", author);
+
+      await db.ref(`bingos/${bingoId}/cells/${editingIndex}`).update({ author, text });
+      dialog.close();
     });
 
-    el.resetConfigBtn.addEventListener('click', async () => {
-      localStorage.removeItem(STORAGE_CONFIG_KEY);
-      el.firebaseJsonInput.value = '';
-      el.configModal.classList.add('hidden');
-      await initFirebaseFromStorage();
-      showMessage('Konfigurace smazána.');
+    document.getElementById("newBoardBtn").addEventListener("click", () => {
+      location.href = `${location.origin}${location.pathname}`;
     });
 
-    function subscribeToBoard(id) {
+    function subscribeBingo(id, editMode) {
       if (!db) return;
-      onValue(ref(db, `boards/${id}`), (snapshot) => {
-        const val = snapshot.val();
-        if (!val) {
-          el.boardTitleDisplay.textContent = 'Bingo nenalezeno';
-          el.bingoGrid.innerHTML = '<p class="text-sm text-obsidian/70 p-4">Toto bingo v databázi neexistuje nebo bylo smazáno.</p>';
+      db.ref(`bingos/${id}`).on("value", (snap) => {
+        const data = snap.val();
+        if (!data) {
+          document.getElementById("boardPanel").style.display = "block";
+          document.getElementById("boardTitle").textContent = "Bingo nenalezeno";
           return;
         }
-        renderBoard(val);
-      }, (err) => {
-        console.error(err);
-        setSyncStatus('warn', 'Chyba čtení');
+        currentData = data;
+        renderBoard(id, data, editMode);
       });
     }
 
-    // Start aplikace
-    (async function boot() {
-      const ok = await initFirebaseFromStorage();
-
-      if (boardId) {
-        el.createView.classList.add('hidden');
-        el.boardView.classList.remove('hidden');
-        const urls = getBoardUrls(boardId);
-        el.viewUrlInput.value = urls.view;
-        el.editUrlInput.value = urls.edit;
-        renderModeUI();
-        if (ok) {
-          subscribeToBoard(boardId);
-        } else {
-          el.boardTitleDisplay.textContent = 'Čeká na Firebase';
-        }
-      } else {
-        el.createView.classList.remove('hidden');
-        el.boardView.classList.add('hidden');
-      }
-    })();
+    if (bingoId && db) {
+      const links = buildLinks(bingoId);
+      document.getElementById("playLink").value = links.play;
+      document.getElementById("editLink").value = links.edit;
+      document.getElementById("linksBox").style.display = "grid";
+      subscribeBingo(bingoId, isEditMode);
+    }
   </script>
 </body>
 </html>
