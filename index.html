@@ -6,15 +6,15 @@
   <title>Bingo</title>
   <style>
     :root {
-      --bg: #050809;
-      --surface: #0c1416;
-      --surface-2: #112226;
-      --teal: #0f766e;
-      --teal-bright: #14b8a6;
-      --teal-soft: rgba(20, 184, 166, 0.16);
-      --border: #1e3a3f;
-      --white: #ffffff;
-      --muted: #9fb3b7;
+      --bg: #ffffff;
+      --surface: #f4f7f7;
+      --surface-2: #e6efef;
+      --teal: #115e59;
+      --teal-bright: #0f766e;
+      --teal-soft: rgba(17, 94, 89, 0.12);
+      --border: #cbd5d5;
+      --ink: #0b0f10;
+      --muted: #4b5d61;
     }
 
     * { box-sizing: border-box; }
@@ -22,8 +22,8 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #0d2b2e 0%, var(--bg) 55%);
-      color: var(--white);
+      background: var(--bg);
+      color: var(--ink);
       min-height: 100vh;
       padding: 24px 16px 56px;
     }
@@ -57,8 +57,8 @@
       width: 12px;
       height: 12px;
       border-radius: 999px;
-      background: var(--teal-bright);
-      box-shadow: 0 0 14px var(--teal-bright);
+      background: var(--teal);
+      box-shadow: 0 0 10px rgba(17, 94, 89, 0.35);
     }
 
     .status {
@@ -109,39 +109,45 @@
     input, textarea {
       width: 100%;
       background: var(--bg);
-      color: var(--white);
+      color: var(--ink);
       border: 1px solid var(--border);
       padding: 10px 12px;
     }
 
     input:focus, textarea:focus {
       outline: none;
-      border-color: var(--teal-bright);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--teal-soft);
     }
 
     button {
       cursor: pointer;
-      border: 1px solid var(--teal-bright);
+      border: 1px solid var(--teal);
       background: var(--teal);
-      color: var(--white);
+      color: #ffffff;
       font-weight: 600;
       padding: 10px 16px;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
     }
 
-    button:hover { background: var(--teal-bright); color: var(--bg); }
+    button:hover {
+      background: var(--teal-bright);
+      border-color: var(--teal-bright);
+      color: #ffffff;
+    }
+
     button:active { transform: scale(0.98); }
 
     button.secondary {
-      background: transparent;
+      background: var(--bg);
       border-color: var(--border);
-      color: var(--white);
+      color: var(--ink);
     }
 
     button.secondary:hover {
-      border-color: var(--teal-bright);
+      border-color: var(--teal);
       background: var(--teal-soft);
-      color: var(--white);
+      color: var(--teal);
     }
 
     .links-box {
@@ -182,9 +188,9 @@
       border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 600;
-      border: 1px solid var(--teal-bright);
+      border: 1px solid var(--teal);
       background: var(--teal-soft);
-      color: var(--white);
+      color: var(--teal);
     }
 
     .board {
@@ -204,17 +210,24 @@
       justify-content: space-between;
       gap: 8px;
       text-align: left;
-      color: var(--white);
+      color: var(--ink);
       position: relative;
+      cursor: pointer;
     }
 
     .cell.checked {
-      background: linear-gradient(160deg, var(--teal) 0%, #083b3a 100%);
-      border-color: var(--teal-bright);
+      background: linear-gradient(160deg, var(--teal) 0%, #093d3a 100%);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .cell.checked .cell-author {
+      color: rgba(255, 255, 255, 0.82);
+      border-top-color: rgba(255, 255, 255, 0.22);
     }
 
     .cell.bingo-line {
-      box-shadow: 0 0 0 2px var(--teal-bright), 0 0 18px rgba(20, 184, 166, 0.35);
+      box-shadow: 0 0 0 2px var(--teal), 0 0 16px rgba(17, 94, 89, 0.25);
     }
 
     .cell-text {
@@ -226,7 +239,7 @@
     .cell-author {
       font-size: 0.75rem;
       color: var(--muted);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid rgba(11, 15, 16, 0.14);
       padding-top: 6px;
     }
 
@@ -243,22 +256,22 @@
       padding: 12px 16px;
       border-radius: 10px;
       background: var(--teal);
-      color: var(--white);
+      color: #ffffff;
       font-weight: 700;
     }
 
     .bingo-banner.show { display: block; }
 
     dialog {
-      border: 1px solid var(--teal-bright);
+      border: 1px solid var(--teal);
       border-radius: 14px;
-      background: var(--surface);
-      color: var(--white);
+      background: var(--bg);
+      color: var(--ink);
       width: min(440px, 92vw);
       padding: 20px;
     }
 
-    dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+    dialog::backdrop { background: rgba(11, 15, 16, 0.45); }
 
     .dialog-actions {
       display: flex;
