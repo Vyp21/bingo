@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bingo</title>
   <style>
     :root {
@@ -19,13 +19,23 @@
 
     * { box-sizing: border-box; }
 
+    html, body {
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      min-height: 100vh;
-      padding: 24px 16px 56px;
+      min-height: 100dvh;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(40px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      touch-action: manipulation;
     }
 
     .wrap {
@@ -38,17 +48,17 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding-bottom: 18px;
+      gap: 10px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
       letter-spacing: 0.04em;
     }
@@ -59,28 +69,38 @@
       border-radius: 999px;
       background: var(--teal);
       box-shadow: 0 0 10px rgba(17, 94, 89, 0.35);
+      flex: 0 0 auto;
     }
 
     .status {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
       padding: 6px 12px;
       border: 1px solid var(--border);
       border-radius: 999px;
       background: var(--surface);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 681px) {
+      .panel { padding: 20px; margin-bottom: 20px; }
     }
 
     h1, h2 {
       margin: 0 0 12px;
       font-weight: 700;
+      font-size: 1.25rem;
     }
 
     .grid-form {
@@ -96,7 +116,7 @@
 
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: var(--muted);
       margin-bottom: 6px;
     }
@@ -108,6 +128,7 @@
 
     input, textarea {
       width: 100%;
+      font-size: 16px; /* zabrání auto-zoomu na iOS */
       background: var(--bg);
       color: var(--ink);
       border: 1px solid var(--border);
@@ -127,7 +148,9 @@
       color: #ffffff;
       font-weight: 600;
       padding: 10px 16px;
+      min-height: 42px;
       transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
     }
 
     button:hover {
@@ -166,12 +189,18 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
+      min-width: 0;
     }
 
     .link-row {
       display: flex;
       gap: 8px;
       margin-top: 6px;
+    }
+
+    .link-row input {
+      min-width: 0;
+      font-size: 14px;
     }
 
     .board-head {
@@ -183,36 +212,62 @@
       margin-bottom: 14px;
     }
 
-    .mode-badge {
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      border: 1px solid var(--teal);
-      background: var(--teal-soft);
-      color: var(--teal);
+    .board-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    @media (min-width: 681px) {
+      .board-actions { width: auto; }
+    }
+
+    .board-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
     }
 
     .board {
       display: grid;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
+      min-width: calc(var(--board-size, 5) * 68px);
+    }
+
+    @media (min-width: 681px) {
+      .board {
+        gap: 10px;
+        min-width: 0;
+      }
     }
 
     .cell {
-      min-height: 112px;
+      min-height: 92px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       text-align: left;
       color: var(--ink);
       position: relative;
       cursor: pointer;
+      min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (min-width: 681px) {
+      .cell {
+        min-height: 112px;
+        padding: 10px;
+        gap: 8px;
+      }
     }
 
     .cell.checked {
@@ -231,23 +286,51 @@
     }
 
     .cell-text {
-      font-size: 0.95rem;
-      line-height: 1.35;
+      font-size: 0.82rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
       word-break: break-word;
     }
 
+    @media (min-width: 681px) {
+      .cell-text {
+        font-size: 0.95rem;
+        line-height: 1.35;
+      }
+    }
+
     .cell-author {
-      font-size: 0.75rem;
+      font-size: 0.68rem;
       color: var(--muted);
       border-top: 1px solid rgba(11, 15, 16, 0.14);
-      padding-top: 6px;
+      padding-top: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 681px) {
+      .cell-author {
+        font-size: 0.75rem;
+        padding-top: 6px;
+      }
     }
 
     .cell-edit-btn {
-      align-self: flex-end;
-      padding: 4px 8px;
-      font-size: 0.75rem;
+      align-self: stretch;
+      padding: 4px 6px;
+      min-height: 30px;
+      font-size: 0.72rem;
       border-radius: 6px;
+      text-align: center;
+    }
+
+    @media (min-width: 681px) {
+      .cell-edit-btn {
+        align-self: flex-end;
+        padding: 4px 8px;
+        font-size: 0.75rem;
+      }
     }
 
     .bingo-banner {
@@ -267,23 +350,28 @@
       border-radius: 14px;
       background: var(--bg);
       color: var(--ink);
-      width: min(440px, 92vw);
-      padding: 20px;
+      width: min(440px, calc(100vw - 24px));
+      max-height: 90dvh;
+      overflow: auto;
+      padding: 18px;
+      margin: auto;
     }
 
-    dialog::backdrop { background: rgba(11, 15, 16, 0.45); }
+    dialog::backdrop { background: rgba(11, 15, 16, 0.5); }
 
     .dialog-actions {
       display: flex;
       justify-content: flex-end;
       gap: 10px;
       margin-top: 14px;
+      flex-wrap: wrap;
     }
 
     .notice {
       color: var(--muted);
       font-size: 0.88rem;
-      margin-top: 8px;
+      margin-top: 6px;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
@@ -333,12 +421,14 @@
           <h2 id="boardTitle">Načítám…</h2>
           <div class="notice" id="boardMeta"></div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="board-actions">
           <button type="button" class="secondary" id="switchModeBtn"></button>
           <button type="button" class="secondary" id="newBoardBtn">Nové bingo</button>
         </div>
       </div>
-      <div class="board" id="boardGrid"></div>
+      <div class="board-scroll">
+        <div class="board" id="boardGrid"></div>
+      </div>
     </section>
   </div>
 
@@ -363,7 +453,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
   <script>
-    // DOPLŇ ZBÝVAJÍCÍ ÚDAJE Z FIREBASE (Project settings -> General -> Your apps)
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyC6FuUf7z7hUjOcJ0mziETWjrw2Ieh3cu8",
       authDomain: "vyp21-bingo.firebaseapp.com",
@@ -374,10 +463,12 @@
 
     const statusEl = document.getElementById("dbStatus");
     const params = new URLSearchParams(location.search);
-    const bingoId = params.get("b");
+    const initialBingoId = params.get("b");
     const isEditMode = params.get("mode") === "edit";
 
     let db = null;
+    let activeBingoId = initialBingoId;
+    let activeRef = null;
     let currentData = null;
     let editingIndex = null;
     let lastAuthor = localStorage.getItem("bingo_last_author") || "";
@@ -405,12 +496,32 @@
       return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
     }
 
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+
     document.querySelectorAll("[data-copy]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const input = document.getElementById(btn.dataset.copy);
-        await navigator.clipboard.writeText(input.value);
         const orig = btn.textContent;
-        btn.textContent = "Zkopírováno";
+        try {
+          await copyText(input.value);
+          btn.textContent = "Zkopírováno";
+        } catch {
+          btn.textContent = "Chyba";
+        }
         setTimeout(() => { btn.textContent = orig; }, 1400);
       });
     });
@@ -440,6 +551,7 @@
         createdAt: Date.now()
       });
 
+      activeBingoId = id;
       const links = buildLinks(id);
       document.getElementById("playLink").value = links.play;
       document.getElementById("editLink").value = links.edit;
@@ -502,6 +614,7 @@
       const { hasBingo, winningCells } = checkBingo(size, cells);
       document.getElementById("bingoBanner").classList.toggle("show", hasBingo);
 
+      grid.style.setProperty("--board-size", String(size));
       grid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
       grid.innerHTML = "";
 
@@ -551,18 +664,22 @@
       dialog.showModal();
     }
 
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
     document.getElementById("cancelDialogBtn").addEventListener("click", () => dialog.close());
 
     document.getElementById("cellForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!db || !bingoId || editingIndex === null) return;
+      if (!db || !activeBingoId || editingIndex === null) return;
 
       const author = document.getElementById("cellAuthor").value.trim();
       const text = document.getElementById("cellText").value.trim();
       lastAuthor = author;
       localStorage.setItem("bingo_last_author", author);
 
-      await db.ref(`bingos/${bingoId}/cells/${editingIndex}`).update({ author, text });
+      await db.ref(`bingos/${activeBingoId}/cells/${editingIndex}`).update({ author, text });
       dialog.close();
     });
 
@@ -572,7 +689,9 @@
 
     function subscribeBingo(id, editMode) {
       if (!db) return;
-      db.ref(`bingos/${id}`).on("value", (snap) => {
+      if (activeRef) activeRef.off();
+      activeRef = db.ref(`bingos/${id}`);
+      activeRef.on("value", (snap) => {
         const data = snap.val();
         if (!data) {
           document.getElementById("boardPanel").style.display = "block";
@@ -584,12 +703,12 @@
       });
     }
 
-    if (bingoId && db) {
-      const links = buildLinks(bingoId);
+    if (initialBingoId && db) {
+      const links = buildLinks(initialBingoId);
       document.getElementById("playLink").value = links.play;
       document.getElementById("editLink").value = links.edit;
       document.getElementById("linksBox").style.display = "grid";
-      subscribeBingo(bingoId, isEditMode);
+      subscribeBingo(initialBingoId, isEditMode);
     }
   </script>
 </body>
